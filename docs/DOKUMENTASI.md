@@ -29,8 +29,9 @@ berbeda, misalnya:
 - *Olimpiade Tokyo 2020 Resmi Ditunda Tahun Depan*
 - *PM Jepang: Olimpiade Tokyo 2020 Ditunda Tahun Depan*
 
-Untuk mendeteksi duplikasi, kita perlu ukuran seberapa mirip dua judul. Kata-katanya tidak selalu persis sama
-dan urutannya bisa bergeser, jadi membandingkan kata demi kata pada posisi yang sama tidak cukup.
+Untuk mendeteksi duplikasi, kita perlu ukuran seberapa mirip dua judul. Kata-katanya tidak selalu persis sama,
+dan satu kata sisipan sudah menggeser posisi kata-kata sesudahnya, jadi membandingkan kata demi kata pada posisi
+yang sama tidak cukup.
 
 **Longest Common Subsequence (LCS)** cocok untuk masalah ini. LCS adalah barisan terpanjang yang muncul di kedua
 judul dengan **urutan yang sama**, tetapi **tidak harus bersebelahan**. Untuk contoh di atas, LCS per kata adalah
@@ -119,7 +120,7 @@ Karena C(n+m, n) ≤ 2ⁿ⁺ᵐ, **T(n, m) ∈ O(2ⁿ⁺ᵐ)**. Untuk n = m, C(2
 
 **Kasus terbaik:** kalau kedua string identik, setiap langkah langsung cocok dan hanya ada n + 1 panggilan,
 O(n). Karena itu, untuk judul yang sangat mirip, rekursif terlihat cepat. Begitu judulnya berbeda, waktunya
-meledak.
+naik sangat cepat.
 
 **Akar masalahnya:** submasalah yang sama, misalnya LCS(i−1, j−1), dihitung berkali-kali lewat jalur berbeda.
 Jika hasil setiap LCS(i, j) disimpan (*memoization*), rekursif menjadi O(n·m), tetapi itu pada dasarnya Dynamic
@@ -137,9 +138,11 @@ jika tidak ada elemen yang sama.
 Contoh: |LCS| = 6, n = 7, m = 8 → 2 × 6 / 15 × 100% = **80%**.
 
 Aplikasi menandai pasangan sebagai **potensi duplikasi** jika kemiripan ≥ ambang (bawaan 60%, bisa diubah).
-Angka 60% adalah pilihan kami untuk demo, bukan standar baku. Sebagai gambaran, dari 20.000 pasangan judul yang
-dipilih acak dari dataset, 99% punya kemiripan di bawah 19% dan tidak ada satu pun yang mencapai 60% (tertinggi 37,5%).
-Sebaliknya, contoh pasangan judul tentang peristiwa yang sama di tab 1 berada di kisaran 71% sampai 91%.
+Angka 60% adalah pilihan kami untuk demo, bukan standar baku. Sebagai gambaran, kami mengambil 20.000 pasangan judul
+acak dari dataset, diulang dengan 5 pengacakan berbeda (total 100.000 pasangan). Sekitar 99% pasangan punya kemiripan
+19% atau kurang, dan hanya satu pasangan yang mencapai 60%: dua resep dengan pola judul yang sama ("Masak Apa Hari Ini:
+... yang Sedap", 60,9%). Empat contoh pasangan mirip di tab 1 punya kemiripan antara 71% dan 91%. Salah satunya, resep
+ayam goreng Thailand dan Taiwan (71,4%), sebenarnya dua resep berbeda: judul berpola sama bisa ikut terdeteksi.
 
 Teks dibersihkan dulu: huruf kecil, tanda baca dibuang, spasi dirapikan. Perbandingan bisa per **kata** (bawaan,
 lebih bermakna untuk judul) atau per **karakter**.
@@ -151,16 +154,16 @@ lebih bermakna untuk judul) atau per **karakter**.
 | Ukuran masukan n | Panjang tiap string dalam **karakter**; kedua string sama panjang (m = n) |
 | Isi string | Potongan teks judul berita asli dari dataset, diambil dari dua bagian berbeda supaya isinya tidak identik |
 | Ukuran yang diuji | 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000 |
-| Cara ukur | `time.perf_counter()`; diulang sampai total ≥ 0,2 detik (iteratif) atau ≥ 0,05 detik (rekursif), lalu dirata-rata |
+| Cara ukur | `time.perf_counter()`; diulang sampai total ≥ 0,2 detik (iteratif) atau ≥ 0,05 detik (rekursif), paling banyak 1.000 kali, lalu dirata-rata |
 | Batas waktu rekursif | 5 detik per ukuran. Jika terlampaui, ukuran itu dicatat "dihentikan" dan ukuran yang lebih besar tidak dijalankan |
 | Langkah dasar | Iteratif: jumlah sel tabel n·m. Rekursif: jumlah panggilan fungsi |
 | Pemeriksaan | Setiap ukuran yang selesai, hasil LCS rekursif dicek sama dengan iteratif |
 
-Kenapa n dalam karakter, bukan kata? Judul berita hanya 8 sampai 12 kata, sehingga tidak bisa mencapai n = 10000
+Kenapa n dalam karakter, bukan kata? Sebagian besar judul berita hanya 7 sampai 12 kata (median 9, paling panjang 17), sehingga tidak bisa mencapai n = 10000
 seperti yang diminta deskripsi tugas. Dengan karakter, kita bisa membuat string sepanjang apa pun dari teks asli.
 
-Kenapa memakai batas waktu? Dari hasil di bagian 7, waktu rekursif naik sekitar 14 kali setiap n bertambah 2.
-Maka n = 20 diperkirakan butuh sekitar 14 × 14 × 14 ≈ 2.700 kali waktu n = 14 (2,5 detik), yaitu sekitar 1,9 jam.
+Kenapa memakai batas waktu? Dari hasil di bagian 7, waktu rekursif naik sekitar 14 kali dari n = 12 ke 14.
+Maka n = 20 diperkirakan butuh sekitar 14 × 14 × 14 ≈ 2.700 kali waktu n = 14 (2,5 detik), yaitu sekitar 1,9 jam atau lebih.
 Tanpa batas waktu, pengukuran tidak praktis.
 
 ## 7. Hasil dan analisis
@@ -197,7 +200,7 @@ Data lengkap: `hasil/running_time.csv`.
 - n 100 → 1000 (×10): waktu ×88; sel tabel ×100.
 
 Rasio waktu mengikuti rasio n², sesuai O(n²). Penyimpangan dari 4 dan 100 (×4,2 dan ×88) kemungkinan berasal dari
-efek memori dan cache serta ketidakpastian ukur pada ukuran kecil, bukan dari algoritmanya. Pada grafik log-log, garis iteratif lurus dengan kemiringan sekitar 2, yang
+efek memori dan cache serta ketidakpastian ukur, bukan dari algoritmanya. Pada grafik log-log, garis iteratif lurus dengan kemiringan sekitar 2, yang
 merupakan ciri polinomial berderajat 2.
 
 **Rekursif tumbuh eksponensial.**
@@ -205,8 +208,10 @@ merupakan ciri polinomial berderajat 2.
 - n 10 → 12: panggilan ×12,2.
 - n 12 → 14: panggilan ×14,0, waktu ×14,4.
 
-Setiap n bertambah 2, waktunya naik lebih dari 10 kali lipat. Rasionya sedikit di bawah 16 (= 4²) karena teks
-asli punya beberapa karakter yang cocok, sehingga tidak selalu terjadi dua panggilan. Pada grafik log-log, kurva
+Mulai n = 8, setiap n bertambah 2 waktunya naik lebih dari 10 kali lipat (pada n yang lebih kecil kenaikannya belum
+teratur). Untuk kasus terburuk tanpa karakter yang cocok, rasio panggilan dari n = 12 ke 14 adalah C(28, 14) / C(24, 12)
+≈ 14,8, dan makin mendekati 16 (= 4²) kalau n makin besar. Hasil kami (×14,0) sedikit di bawahnya karena teks asli
+punya beberapa karakter yang cocok, sehingga tidak selalu terjadi dua panggilan. Pada grafik log-log, kurva
 rekursif melengkung naik tajam, yang merupakan ciri pertumbuhan eksponensial.
 
 **Perbandingan langsung.** Pada n = 14, iteratif butuh 0,0097 ms dan rekursif 2.519 ms, sekitar **260.000 kali
@@ -215,7 +220,10 @@ sedangkan rekursif sudah melewati 5 detik di n = 16.
 
 **Kesimpulan.** Untuk deteksi kemiripan judul berita, algoritma **iteratif (Dynamic Programming)** adalah pilihan
 yang tepat. Pencarian judul mirip di dataset (tab 2) membandingkan satu judul dengan 5.004 judul dan selesai dalam
-kurang dari 0,1 detik. Dengan rekursif, satu pasangan judul yang berbeda saja bisa butuh beberapa detik.
+kurang dari 0,1 detik. Dengan rekursif, jumlah panggilan pada 300 pasangan judul
+acak (per kata) rata-rata sekitar 520.000 dan paling banyak 19,3 juta. Dengan kecepatan sekitar 9,3 juta panggilan per
+detik (dari data n = 14), pasangan terberat butuh sekitar 2 detik, dan satu kali pencarian ke 5.004 judul sekitar 4
+sampai 5 menit.
 
 ## 8. Cara memakai aplikasi
 
@@ -330,8 +338,8 @@ ditawarkan Hugging Face saat membuat Space.
 
 ## 12. Batasan
 
-- Running time bergantung pada komputer dan isi teks. Angka di laporan sebaiknya diukur ulang di komputer kelompok,
-  tetapi pola kuadratik vs eksponensial akan tetap sama.
+- Running time bergantung pada komputer dan isi teks. Angka di dokumen ini diukur di MacBook Air M4. Di komputer
+  lain angkanya akan berbeda, tetapi pola kuadratik vs eksponensial tetap sama.
 - Rekursif hanya bisa diukur sampai n sekitar 14 sampai 16 karakter. Ini bukan kesalahan program; itulah akibat
   kompleksitas eksponensial.
 - Python membatasi kedalaman rekursi (bawaan 1000). Rekursif aman untuk judul berita, tetapi tidak untuk string
@@ -339,5 +347,7 @@ ditawarkan Hugging Face saat membuat Space.
   jauh sebelumnya.
 - LCS hanya melihat kesamaan kata atau karakter, bukan makna. Dua judul dengan sinonim ("ditunda" vs "diundur")
   dianggap berbeda.
+- Judul dengan pola tetap bisa ikut terdeteksi walaupun isinya berbeda, misalnya rubrik "Masak Apa Hari Ini:
+  ... yang Sedap" (60,9%) atau resep ayam goreng Thailand dan Taiwan (71,4%).
 - Dataset adalah sampel 5.004 dari lebih dari 90.000 judul. Repositori sumber tidak mencantumkan lisensi; data
   dipakai untuk keperluan akademik dengan menyebutkan sumbernya.
