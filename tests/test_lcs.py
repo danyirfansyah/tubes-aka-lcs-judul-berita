@@ -1,4 +1,3 @@
-"""Uji kebenaran: jalankan dengan  python -m pytest  dari folder proyek."""
 import itertools
 import os
 import random
@@ -11,7 +10,6 @@ from lcs import (BatasTerlampaui, bersihkan, jadi_barisan, kemiripan, lcs_iterat
 
 
 def lcs_brute_force(a, b):
-    """Coba semua subsekuens a (hanya untuk string sangat pendek) sebagai pembanding."""
     terbaik = 0
     for r in range(len(a) + 1):
         for idx in itertools.combinations(range(len(a)), r):
@@ -70,6 +68,6 @@ def test_batas_waktu_rekursif():
     b = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     try:
         lcs_rekursif(a, b, batas_detik=0.01)
-        assert False, "seharusnya dihentikan"
+        assert False
     except BatasTerlampaui:
         pass
