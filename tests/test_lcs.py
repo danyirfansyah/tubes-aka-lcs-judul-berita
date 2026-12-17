@@ -1,3 +1,4 @@
+# ini buat ngetes kode lcs nya bener atau nggak
 import itertools
 import os
 import random
@@ -9,6 +10,7 @@ from lcs import (BatasTerlampaui, bersihkan, jadi_barisan, kemiripan, lcs_iterat
                  lcs_rekursif, rekonstruksi)
 
 
+# ini nyoba semua kemungkinan, buat pembanding
 def lcs_brute_force(a, b):
     terbaik = 0
     for r in range(len(a) + 1):
@@ -20,16 +22,19 @@ def lcs_brute_force(a, b):
     return terbaik
 
 
+# ini ngecek urutan s ada di dalam t atau nggak
 def adalah_subsekuens(s, t):
     it = iter(t)
     return all(x in it for x in s)
 
 
+# tes pakai contoh dari buku
 def test_contoh_buku():
     assert lcs_iteratif("ABCBDAB", "BDCABA")[0] == 4
     assert lcs_rekursif("ABCBDAB", "BDCABA")[0] == 4
 
 
+# tes kalau kosong, sama persis, atau beda semua
 def test_kasus_tepi():
     for a, b, harap in [("", "", 0), ("abc", "", 0), ("", "abc", 0), ("abc", "abc", 3), ("abc", "def", 0)]:
         assert lcs_iteratif(a, b)[0] == harap
@@ -37,6 +42,7 @@ def test_kasus_tepi():
         assert lcs_rekursif(a, b)[0] == harap
 
 
+# tes pakai data acak, hasilnya harus sama kayak brute force
 def test_acak_dibanding_brute_force():
     rng = random.Random(7)
     for _ in range(300):
@@ -51,6 +57,7 @@ def test_acak_dibanding_brute_force():
         assert len(isi) == harap and adalah_subsekuens(isi, a) and adalah_subsekuens(isi, b)
 
 
+# tes pakai judul berita, dibandingin per kata
 def test_per_kata():
     a = jadi_barisan("Olimpiade Tokyo 2020 Resmi Ditunda Tahun Depan")
     b = jadi_barisan("PM Jepang: Olimpiade Tokyo 2020 Ditunda Tahun Depan")
@@ -59,10 +66,12 @@ def test_per_kata():
     assert round(kemiripan(panjang, len(a), len(b)), 1) == 80.0
 
 
+# tes fungsi bersihin teks
 def test_bersihkan():
     assert bersihkan("Kabar Baik!  3 Pasien, Sembuh") == "kabar baik 3 pasien sembuh"
 
 
+# tes rekursifnya beneran berhenti kalau kelamaan
 def test_batas_waktu_rekursif():
     a = "abcdefghijklmnopqrstuvwxyz"
     b = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
