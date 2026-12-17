@@ -1,19 +1,4 @@
-"""
-app.py
-======
-Aplikasi web (Gradio) untuk tugas besar Analisis Kompleksitas Algoritma:
-"Deteksi kemiripan dua judul berita dengan Longest Common Subsequence (LCS)".
-
-Tab di aplikasi:
-1. Bandingkan 2 Judul  : hitung kemiripan dua judul, tampilkan LCS dan tabel DP,
-                         serta waktu algoritma iteratif vs rekursif untuk pasangan itu.
-2. Cari Judul Mirip    : cari judul paling mirip di dataset (5.004 judul detik.com).
-3. Uji Running Time    : ukur running time kedua algoritma di berbagai ukuran masukan + grafik.
-4. Penjelasan          : ringkasan algoritma dan kompleksitasnya.
-
-Jalankan:  python app.py   lalu buka alamat yang muncul (biasanya http://127.0.0.1:7860)
-"""
-
+# ini aplikasi webnya, jalanin pakai python app.py
 import csv
 import html
 import os
@@ -48,11 +33,8 @@ CONTOH = [
 WARNA_COCOK = "#ffe08a"
 
 
-# --------------------------------------------------------------------------------------
-# Tab 1: bandingkan dua judul
-# --------------------------------------------------------------------------------------
+# ini ngasih warna kuning ke kata yang cocok
 def tampil_barisan(seq, indeks_cocok, satuan):
-    """Tulis barisan dengan elemen yang termasuk LCS diberi latar kuning."""
     potong = []
     for k, x in enumerate(seq):
         teks = html.escape(x if x != " " else " ")
@@ -63,8 +45,8 @@ def tampil_barisan(seq, indeks_cocok, satuan):
     return (" " if satuan == "kata" else "").join(potong)
 
 
+# ini buat nampilin tabel dp nya
 def tabel_dp_html(a, b, L, jalur):
-    """Tabel DP sebagai HTML. Sel yang dilalui saat rekonstruksi LCS diberi warna."""
     sel_jalur = {(i + 1, j + 1) for i, j in jalur}
     gaya_sel = "border:1px solid #ccc;padding:3px 6px;text-align:center;font-family:monospace;font-size:12px"
     kepala = "".join(f"<th style='{gaya_sel};background:#eef3fa'>{html.escape(x)}</th>" for x in [""] + list(b))
@@ -80,6 +62,7 @@ def tabel_dp_html(a, b, L, jalur):
             + "".join(baris) + "</table></div>")
 
 
+# ini tab 1, bandingin dua judul
 def bandingkan(judul1, judul2, satuan, ambang):
     if not judul1.strip() or not judul2.strip():
         return "<p>Isi kedua judul terlebih dahulu.</p>", "", ""
@@ -106,7 +89,7 @@ def bandingkan(judul1, judul2, satuan, ambang):
   <div><b>Judul 2:</b> {tampil_barisan(b, {j for _, j in jalur}, satuan)}</div>
 </div>"""
 
-    # Bandingkan waktu kedua algoritma pada pasangan judul ini
+    # ini ngukur waktu dua algoritmanya buat judul ini
     t_it, _ = ukur(lambda: lcs_iteratif(a, b))
     try:
         t_rek, (panjang_r, panggilan) = ukur(lambda: lcs_rekursif(a, b, batas_detik=3.0), ulang_minimal_detik=0.05)
@@ -134,9 +117,7 @@ def bandingkan(judul1, judul2, satuan, ambang):
     return ringkas, waktu, tabel
 
 
-# --------------------------------------------------------------------------------------
-# Tab 2: cari judul paling mirip di dataset
-# --------------------------------------------------------------------------------------
+# ini tab 2, cari judul yang paling mirip di dataset
 def cari_mirip(judul, jumlah):
     if not judul.strip():
         return [], "Isi judul terlebih dahulu."
@@ -155,9 +136,7 @@ def cari_mirip(judul, jumlah):
     return tabel, info
 
 
-# --------------------------------------------------------------------------------------
-# Tab 3: uji running time
-# --------------------------------------------------------------------------------------
+# ini tab 3, ngetes running time
 def uji_running_time(teks_ukuran, batas_rekursif, progress=gr.Progress()):
     try:
         ukuran = sorted({int(x) for x in teks_ukuran.replace(",", " ").split()})
@@ -183,6 +162,7 @@ def uji_running_time(teks_ukuran, batas_rekursif, progress=gr.Progress()):
     return fig, tabel, ringkasan(hasil)
 
 
+# ini tulisan cara baca hasilnya
 def ringkasan(hasil):
     rek = [h for h in hasil if h["rekursif_detik"] is not None and h["n"] >= 2]
     teks = ["### Cara membaca hasil",
@@ -203,9 +183,7 @@ def ringkasan(hasil):
     return "\n".join(teks)
 
 
-# --------------------------------------------------------------------------------------
-# Tampilan
-# --------------------------------------------------------------------------------------
+# dari sini ke bawah tampilan webnya
 PENJELASAN = open(os.path.join(FOLDER, "docs", "penjelasan_singkat.md"), encoding="utf-8").read()
 
 with gr.Blocks(title="LCS Kemiripan Judul Berita") as demo:
