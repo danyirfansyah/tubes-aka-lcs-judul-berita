@@ -1,18 +1,4 @@
-"""
-benchmark.py
-============
-Mengukur running time LCS iteratif vs LCS rekursif untuk berbagai ukuran masukan n,
-lalu menyimpan tabel (CSV) dan grafik (PNG) ke folder `hasil/`.
-
-Ukuran masukan n = panjang masing-masing string (jumlah karakter). Kedua string diambil dari
-potongan judul berita asli di dataset, jadi isinya teks sungguhan, bukan huruf acak.
-
-Cara pakai (dari folder proyek):
-    python benchmark.py                          # ukuran bawaan, sampai 10000
-    python benchmark.py --ukuran 1 10 20 50 100  # ukuran sendiri
-    python benchmark.py --batas-rekursif 10      # batas waktu rekursif per ukuran (detik)
-"""
-
+# ini buat ngukur running time iteratif sama rekursif
 import argparse
 import csv
 import os
@@ -27,21 +13,21 @@ DATASET = os.path.join(FOLDER, "data", "judul_berita_sampel.csv")
 UKURAN_BAWAAN = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
 
 
+# ini gabungin semua judul jadi satu teks
 def korpus_judul(path=DATASET):
-    """Gabungkan semua judul (sudah dibersihkan) menjadi satu teks panjang."""
     with open(path, encoding="utf-8") as f:
         judul = [bersihkan(baris["title"]) for baris in csv.DictReader(f)]
     return " ".join(judul)
 
 
+# ini ngambil dua potongan teks sepanjang n
 def pasangan_input(korpus, n):
-    """Dua potongan teks sepanjang n karakter dari bagian korpus yang berbeda."""
     tengah = len(korpus) // 2
     return korpus[:n], korpus[tengah:tengah + n]
 
 
+# ini dijalanin berkali-kali terus diambil rata-rata waktunya
 def ukur(fungsi, ulang_minimal_detik=0.2, maks_ulang=1000):
-    """Jalankan fungsi berulang kali sampai total >= ulang_minimal_detik, kembalikan rata-rata (detik)."""
     waktu = []
     total = 0.0
     while total < ulang_minimal_detik and len(waktu) < maks_ulang:
@@ -53,11 +39,8 @@ def ukur(fungsi, ulang_minimal_detik=0.2, maks_ulang=1000):
     return statistics.mean(waktu), hasil
 
 
+# ini ngetes tiap ukuran, kalau rekursif kelamaan ya dihentikan
 def jalankan(ukuran, batas_rekursif=5.0, korpus=None, laporan=None):
-    """
-    Mengembalikan list baris hasil:
-    {n, iteratif_detik, langkah_iteratif, rekursif_detik, panggilan_rekursif, lcs, status_rekursif}
-    """
     korpus = korpus or korpus_judul()
     hasil = []
     rekursif_berhenti = False
@@ -92,8 +75,8 @@ def jalankan(ukuran, batas_rekursif=5.0, korpus=None, laporan=None):
     return hasil
 
 
+# ini grafik perbandingannya, pakai skala log
 def buat_grafik(hasil, path_png=None):
-    """Grafik running time (sumbu y logaritmik) untuk kedua algoritma."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -124,8 +107,8 @@ def buat_grafik(hasil, path_png=None):
     return fig
 
 
+# ini grafik skala biasa, biar kelihatan bentuk kurvanya
 def buat_grafik_linear(hasil, path_png=None):
-    """Dua grafik skala biasa (linear), satu per algoritma, untuk melihat bentuk kurvanya di laporan."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -148,6 +131,7 @@ def buat_grafik_linear(hasil, path_png=None):
     return fig
 
 
+# ini nyimpen hasilnya ke csv
 def simpan_csv(hasil, path):
     kolom = ["n", "iteratif_detik", "langkah_iteratif", "rekursif_detik", "panggilan_rekursif", "lcs", "status_rekursif"]
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -156,6 +140,7 @@ def simpan_csv(hasil, path):
         w.writerows(hasil)
 
 
+# ini yang jalan kalau ngetik python benchmark.py
 def main():
     p = argparse.ArgumentParser(description="Uji running time LCS iteratif vs rekursif")
     p.add_argument("--ukuran", type=int, nargs="+", default=UKURAN_BAWAAN)
