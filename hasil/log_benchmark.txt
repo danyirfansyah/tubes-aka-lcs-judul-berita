@@ -1,0 +1,20 @@
+n=     1 | iteratif        0.000 ms | rekursif        0.001 ms | selesai
+n=     2 | iteratif        0.001 ms | rekursif        0.003 ms | selesai
+n=     4 | iteratif        0.001 ms | rekursif        0.016 ms | selesai
+n=     6 | iteratif        0.002 ms | rekursif        0.123 ms | selesai
+n=     8 | iteratif        0.004 ms | rekursif        0.430 ms | selesai
+n=    10 | iteratif        0.005 ms | rekursif       14.392 ms | selesai
+n=    12 | iteratif        0.007 ms | rekursif      174.913 ms | selesai
+n=    14 | iteratif        0.010 ms | rekursif     2518.906 ms | selesai
+n=    16 | iteratif        0.013 ms | rekursif               - | dihentikan: > 5 detik (45,200,000 panggilan)
+n=    18 | iteratif        0.021 ms | rekursif               - | tidak dijalankan
+n=    20 | iteratif        0.022 ms | rekursif               - | tidak dijalankan
+n=    50 | iteratif        0.188 ms | rekursif               - | tidak dijalankan
+n=   100 | iteratif        0.546 ms | rekursif               - | tidak dijalankan
+n=   200 | iteratif        1.718 ms | rekursif               - | tidak dijalankan
+n=   500 | iteratif       11.450 ms | rekursif               - | tidak dijalankan
+n=  1000 | iteratif       47.929 ms | rekursif               - | tidak dijalankan
+n=  2000 | iteratif      200.510 ms | rekursif               - | tidak dijalankan
+n=  5000 | iteratif     1294.129 ms | rekursif               - | tidak dijalankan
+n= 10000 | iteratif     5258.393 ms | rekursif               - | tidak dijalankan
+Tersimpan: hasil/running_time.csv, hasil/grafik_running_time.png, hasil/grafik_linear.png
